@@ -18,6 +18,7 @@ public class Panel extends AccessibilityService {
   LinearLayout box;
   TextView status, caption, board;
   final Studio studio = new Studio(this);
+  final Phone phone = new Phone(this);
   ImageView cloud;
   WindowManager.LayoutParams pos;
   TextToSpeech voice;
@@ -49,6 +50,7 @@ public class Panel extends AccessibilityService {
       end();
       live = null;
     }
+    phone.worker.shutdownNow();
     super.onDestroy();
   }
 
@@ -62,6 +64,7 @@ public class Panel extends AccessibilityService {
 
   void hide() {
     studio.close();
+    phone.reset();
     clear();
     if (box != null) {
       if (box.isAttachedToWindow() || box.getParent() != null) wm.removeView(box);
@@ -148,6 +151,7 @@ public class Panel extends AccessibilityService {
 
   void run(String s) {
     clear();
+    if (phone.handle(s)) return;
     if (studio.handle(s)) return;
     Commands k = new Commands(s);
     boolean ok;

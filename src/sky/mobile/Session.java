@@ -202,6 +202,7 @@ public class Session extends Service {
       } catch (RuntimeException e) {
         panel.status.setText("Action unavailable");
       }
+      if (!gate.running || panel == null) return;
       retry(command.action.equals("read") ? 1100 : 650);
     }
 

@@ -1,4 +1,4 @@
-# Sky 0.5 for Android
+# Sky 0.6 for Android
 
 Independent Android voice controller. Tap **Start Sky** to start a microphone session with a glowing cloud at the top of the screen. No keyboard, account or API key is required.
 
@@ -10,6 +10,17 @@ Independent Android voice controller. Tap **Start Sky** to start a microphone se
 4. Say **Stop**, **Stop listen** or **Stop listening**. Tap the cloud or caption at any time to close the session, including during read-aloud or if Android misses a command. The notification also stops Sky when shown.
 
 The session ends on screen off, repeated silence or a recognition failure. Speaking is turn-based, with short gaps while actions run. A new session requires another tap on Start Sky. Stopping does not undo a completed action. Turn off Sky in Accessibility to revoke screen access.
+
+## Calling, messaging and dictation
+
+Under **Contacts & calls**, grant Contacts to match saved names locally. Reopen the menu and grant Calls if you want direct cellular calls. Without Calls, Sky opens the dialer after confirmation. Use English for the examples below.
+
+- “Call Amma” then “Confirm call” after checking the number. A direct call ends the microphone session. Selected Telugu, Tamil and Hindi call phrases also work. Names must match the saved script.
+- “Open WhatsApp and type a message to Ravi saying I am here” opens a draft. Or say “WhatsApp Ravi” and dictate after the prompt. “Text Ravi saying I am here” uses SMS. Review the recipient and message in the app before sending. WhatsApp needs an international number. Sky can infer +91 for Indian mobile numbers with an Indian SIM or Indian locale when no SIM region is available.
+- Multiple numbers appear as choices. Say “Option two” or “Cancel”. Prompts expire after 30 seconds. Use a full international number to skip contacts.
+- “Tap Search” then “Confirm tap” requests a click on one matching visible control. Verify the screen before confirming. “Type hello” appends to a focused editable field outside passwords. Avoid sensitive screens. App support varies.
+
+Names, numbers and messages can appear on the overlay. Android speech providers may process spoken data online. No contact database is copied to disk. Receiving apps get the selected number and draft. A spoken confirmation is not speaker authentication.
 
 ## Try these commands
 
@@ -53,6 +64,6 @@ Use Linux, Java 21 with keytool, zip, Android SDK platform 35, build tools 35.0.
     bash test.sh
     bash build.sh
 
-The build creates ../Sky-0.5.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
+The build creates ../Sky-0.6.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
 
 For device testing, try a search followed by Stop listening. Wait through a full recognition interval and confirm the cloud and microphone indicator disappear. Start again and tap the cloud during speech. Repeat after a screen lock and in your selected language.

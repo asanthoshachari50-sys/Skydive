@@ -1,1 +1,1 @@
-<resources><string name="info">Sky shows a floating controller. When asked, it reads visible labels, highlights matches, scrolls and navigates. Turn this service off here to revoke access.</string></resources>
+<resources><string name="info">Sky shows a floating controller. When asked, it reads visible labels, highlights matches, scrolls, navigates, types in focused fields and selects labels after confirmation. Turn this service off here to revoke access.</string></resources>

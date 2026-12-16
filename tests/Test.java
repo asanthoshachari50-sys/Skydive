@@ -2,6 +2,54 @@ package sky.mobile;
 
 public class Test {
   public static void main(String[] args) {
+    String[][] phoneCases = {
+      {"Open WhatsApp and send hi to Ravi", "wa", "Ravi", "hi"},
+      {"Send good morning to Amma on WhatsApp", "wa", "Amma", "good morning"},
+      {
+        "Open WhatsApp and type a message to Ravi saying I'm on my way",
+        "wa",
+        "Ravi",
+        "I'm on my way"
+      },
+      {"Open WhatsApp and type message to someone", "wa", "someone", ""},
+      {"WhatsApp Amma hi there", "wa", "Amma", "hi there"},
+      {"WhatsApp Ravi saying Hello, are you there?", "wa", "Ravi", "Hello, are you there?"},
+      {"Send a WhatsApp message to Priya saying Meet me at 5", "wa", "Priya", "Meet me at 5"},
+      {"Send a message to Ram on WhatsApp saying Good evening", "wa", "Ram", "Good evening"},
+      {"Text Ravi Kumar saying hello", "sms", "Ravi Kumar", "hello"},
+      {"Call Amma", "call", "Amma", ""},
+      {"Amma ki call chey", "call", "Amma", ""},
+      {"అమ్మకి కాల్ చేయి", "call", "అమ్మ", ""},
+      {"அம்மா கால் பண்ணு", "call", "அம்மா", ""},
+      {"माँ को कॉल करो", "call", "माँ", ""},
+      {"Type I am here!", "type", "", "I am here!"},
+      {"tap Search", "tap", "Search", ""},
+      {"WhatsApp +91 98765 43210 saying Coffee & tea?", "wa", "+91 98765 43210", "Coffee & tea?"}
+    };
+    for (String[] c : phoneCases) {
+      Request r = Request.parse(c[0]);
+      if (r == null || !c[1].equals(r.kind) || !c[2].equals(r.name) || !c[3].equals(r.body))
+        throw new AssertionError(
+            c[0] + " => " + (r == null ? "null" : r.kind + " | " + r.name + " | " + r.body));
+    }
+    for (String s :
+        new String[] {
+          "Open WhatsApp",
+          "Stop listening",
+          "confirm call",
+          "cancel",
+          "read screen",
+          "open camera",
+          "go home",
+          "draft hello"
+        }) if (Request.parse(s) != null) throw new AssertionError(s);
+    if (!Request.digits("*123#").isEmpty()
+        || !Request.digits("12345,123").isEmpty()
+        || !Request.international("9876543210", true).equals("919876543210")
+        || !Request.international("9876543210", false).isEmpty()
+        || Request.choice("option two") != 1
+        || Request.choice("zero") != -1) throw new AssertionError();
+    System.out.println("Phone checks passed");
     Story a = new Story();
     if (a.update("export video") != null
         || !"draft".equals(a.update("Hey Sky, make an ad for Sunrise Coffee"))

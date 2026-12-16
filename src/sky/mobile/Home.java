@@ -54,6 +54,11 @@ public class Home extends Activity {
                         "Start Sky listens immediately. Speak one command at a time. Wait for"
                             + " Listening before the next one. Say Stop listening or tap the cloud"
                             + " to end. During read-aloud, tap to stop.\n\n"
+                            + "Call Amma / Confirm call\n"
+                            + "WhatsApp Ravi saying Hello\n"
+                            + "Text Priya saying I am here\n"
+                            + "Tap Search / Confirm tap\n"
+                            + "Type good morning\n\n"
                             + "Make an ad for Sunrise Coffee\n"
                             + "Change scene two to Fresh every morning\n"
                             + "Make it blue / Remove music\n"
@@ -97,7 +102,27 @@ public class Home extends Activity {
     LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, d(52));
     lp.topMargin = d(14);
     col.addView(start, lp);
+    TextView permissions = button(this, "Contacts & calls", v -> access());
+    permissions.setBackground(bg(0x22131f33));
+    col.addView(permissions, -1, -2);
     setContentView(root);
+  }
+
+  void access() {
+    new AlertDialog.Builder(this)
+        .setTitle("Optional phone controls")
+        .setMessage(
+            "Contacts matches spoken names to numbers on this phone. Calls lets Sky place a phone"
+                + " call after you say Confirm call. Without it, Sky opens the dialer. WhatsApp and"
+                + " SMS open drafts for you to review. Android Settings lets you revoke access.")
+        .setPositiveButton(
+            "Contacts",
+            (x, i) -> requestPermissions(new String[] {"android.permission.READ_CONTACTS"}, 7))
+        .setNeutralButton(
+            "Calls",
+            (x, i) -> requestPermissions(new String[] {"android.permission.CALL_PHONE"}, 8))
+        .setNegativeButton("Close", null)
+        .show();
   }
 
   void choose() {
@@ -117,6 +142,12 @@ public class Home extends Activity {
 
   public void onRequestPermissionsResult(int r, String[] p, int[] g) {
     super.onRequestPermissionsResult(r, p, g);
+    if (r == 7 || r == 8) {
+      status.setText(
+          (r == 7 ? "Contacts" : "Calls")
+              + (g.length > 0 && g[0] == 0 ? " enabled" : " permission off"));
+      return;
+    }
     if (r == 5 && g.length > 0 && g[0] == 0) begin();
     else status.setText("Microphone permission required");
   }
@@ -148,9 +179,10 @@ public class Home extends Activity {
         .setTitle("Allow screen controls?")
         .setMessage(
             "Accessibility gives Sky broad access to screen content and navigation. Sky reads"
-                + " visible labels on request to find, speak or scroll content. It does not save or"
-                + " upload screen text. Your speech and text-to-speech providers may process audio"
-                + " or text online. Avoid sensitive screens.\n\n"
+                + " visible labels on request to find, speak or scroll content. It can append text"
+                + " to a focused field and select a visible label after confirmation. It does not"
+                + " save or upload screen text. Your speech and text-to-speech providers may"
+                + " process audio or text online. Avoid sensitive screens.\n\n"
                 + "Enable Sky in Accessibility, return here and start a session. Tap the cloud to"
                 + " stop listening. Disable Sky in Accessibility to revoke access.")
         .setPositiveButton(
