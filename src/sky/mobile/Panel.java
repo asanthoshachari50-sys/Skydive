@@ -16,7 +16,8 @@ public class Panel extends AccessibilityService {
   static Panel live;
   WindowManager wm;
   LinearLayout box;
-  TextView status, caption;
+  TextView status, caption, board;
+  final Studio studio = new Studio(this);
   ImageView cloud;
   WindowManager.LayoutParams pos;
   TextToSpeech voice;
@@ -56,10 +57,11 @@ public class Panel extends AccessibilityService {
       wm.removeView(ring);
       ring = null;
     }
-    if (voice != null) voice.stop();
+    if (voice != null && !studio.waiting) voice.stop();
   }
 
   void hide() {
+    studio.close();
     clear();
     if (box != null) {
       if (box.isAttachedToWindow() || box.getParent() != null) wm.removeView(box);
@@ -118,6 +120,13 @@ public class Panel extends AccessibilityService {
     status.setPadding(0, d(3), 0, 0);
     transcript.addView(caption);
     transcript.addView(status);
+    board = label(this, "", 14, 0xffe6f6ff);
+    board.setGravity(Gravity.START);
+    board.setMaxWidth(d(260));
+    board.setMaxLines(12);
+    board.setPadding(0, d(14), 0, d(5));
+    board.setVisibility(8);
+    transcript.addView(board);
     transcript.setOnClickListener(v -> end());
     box.addView(transcript);
     pos =
@@ -139,6 +148,7 @@ public class Panel extends AccessibilityService {
 
   void run(String s) {
     clear();
+    if (studio.handle(s)) return;
     Commands k = new Commands(s);
     boolean ok;
     switch (k.action) {

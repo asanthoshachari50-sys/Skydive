@@ -1,4 +1,4 @@
-# Sky 0.4 for Android
+# Sky 0.5 for Android
 
 Independent Android voice controller. Tap **Start Sky** to start a microphone session with a glowing cloud at the top of the screen. No keyboard, account or API key is required.
 
@@ -27,6 +27,18 @@ The session ends on screen off, repeated silence or a recognition failure. Speak
 
 English has the most commands. Telugu, Tamil, Hindi, Kannada, Malayalam, Marathi and Bengali have selected phrases. Choose one recognition language at a time. Voice packs and app names vary by device. Try “వినడం ఆపు”, “கேட்பதை நிறுத்து” or “सुनना बंद करो” to stop. See Commands.java for exact phrases. This is a local command parser with Android app handoffs. It cannot autonomously operate arbitrary apps.
 
+## Voice storyboard and video (Android 10+)
+
+Choose English and try these in order, waiting for Listening each time.
+
+1. “Make an ad for Sunrise Coffee” opens a three-scene text draft. Tap the cloud to end the session and discard the draft.
+2. “Change scene two to Fresh every morning” updates a single line. Say “Make it blue” or choose green, orange, purple or pink. Say “Remove music” or “Remove voiceover” for different audio options.
+3. “Copy storyboard” puts the text on the Android clipboard. “Find music for this ad” opens a YouTube search using the first scene. It does not import audio. “Show storyboard” brings the draft back.
+4. “Export video” writes a 12-second vertical kinetic text MP4 to Movies/Sky. Keep the phone unlocked. Say “Cancel export” while listening or edit the draft to interrupt rendering. Completed files remain in Movies.
+5. “Play video” opens the result. “Share video” opens the system chooser. Choose the recipient yourself.
+
+This uses a fixed template, a synthesized melody and optional Android speech synthesis across the whole video. Keep narration short. If the voice engine cannot produce a compatible WAV, remove voiceover and export again. Encoding depends on device AVC and AAC support. Drafts and the latest video shortcut last for the current session. An exported video and copied text can remain after stopping. The command tests do not cover hardware codecs or speech engines.
+
 ## Privacy
 
 The transcript is visible over other apps. Sky does not save audio, transcripts or screen text and requests no direct internet access. Android speech and text-to-speech providers may process data online. External apps receive queries you request. Accessibility can see screen content. Read and find skip password and editable nodes. Avoid sensitive screens.
@@ -41,6 +53,6 @@ Use Linux, Java 21 with keytool, zip, Android SDK platform 35, build tools 35.0.
     bash test.sh
     bash build.sh
 
-The build creates ../Sky-0.4.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
+The build creates ../Sky-0.5.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
 
 For device testing, try a search followed by Stop listening. Wait through a full recognition interval and confirm the cloud and microphone indicator disappear. Start again and tap the cloud during speech. Repeat after a screen lock and in your selected language.

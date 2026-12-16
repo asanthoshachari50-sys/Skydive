@@ -145,7 +145,8 @@ public class Session extends Service {
               .putExtra(
                   RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
               .putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-      if (panel.status.getText().toString().startsWith("Starting")
+      if (panel.studio.job != null) panel.status.setText("Exporting  ·  Listening…");
+      else if (panel.status.getText().toString().startsWith("Starting")
           || panel.status.getText().toString().startsWith("Trying"))
         panel.status.setText("Listening…   ·   Tap to stop");
       else panel.status.setText(panel.status.getText() + "  ·  Listening…");
@@ -214,6 +215,10 @@ public class Session extends Service {
 
     public void onError(int e) {
       if (!current()) return;
+      if ((e == 6 || e == 7) && panel.studio.job != null && ++silence < 15) {
+        retry(650);
+        return;
+      }
       if ((e == 6 || e == 7 || e == 8) && ++silence <= 5) {
         panel.status.setText("Trying again…   ·   Tap to stop");
         retry(e == 8 ? 1200 : 550);

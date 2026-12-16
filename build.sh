@@ -12,5 +12,5 @@ java -jar "${ECJ:-../sdk/ecj.jar}" -proc:none -encoding UTF-8 -1.8 -nowarn -clas
 (cd out && zip -q base.apk classes.dex)
 "$B/zipalign" -f 4 out/base.apk out/aligned.apk
 if [ ! -e ../sky-test.jks ]; then keytool -genkeypair -keystore ../sky-test.jks -alias test -keyalg RSA -validity 5000 -dname CN=SkyTest -storepass android -keypass android; fi
-"$B/apksigner" sign --ks ../sky-test.jks --ks-pass pass:android --out ../Sky-0.4.apk out/aligned.apk
-"$B/apksigner" verify --verbose ../Sky-0.4.apk
+"$B/apksigner" sign --ks ../sky-test.jks --ks-pass pass:android --out ../Sky-0.5.apk out/aligned.apk
+"$B/apksigner" verify --verbose ../Sky-0.5.apk

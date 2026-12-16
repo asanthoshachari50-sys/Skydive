@@ -2,6 +2,24 @@ package sky.mobile;
 
 public class Test {
   public static void main(String[] args) {
+    Story a = new Story();
+    if (a.update("export video") != null
+        || !"draft".equals(a.update("Hey Sky, make an ad for Sunrise Coffee"))
+        || !a.lines[0].equals("Sunrise Coffee")) throw new AssertionError();
+    a.update("change scene two to Fresh every morning");
+    a.update("make it blue");
+    a.update("remove music");
+    a.update("remove voice over");
+    if (!a.lines[1].equals("Fresh every morning")
+        || a.theme != 1
+        || a.music
+        || a.narrate
+        || !"export".equals(a.update("export video"))
+        || !"cancel".equals(a.update("cancel export"))
+        || a.update("stop listening") != null) throw new AssertionError();
+    a.update("discard draft");
+    if (a.lines != null) throw new AssertionError();
+    System.out.println("Storyboard checks passed");
     Gate gate = new Gate();
     gate.start();
     int old = gate.next();
