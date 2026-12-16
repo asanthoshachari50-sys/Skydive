@@ -1,0 +1,14 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 240 240">
+<defs>
+<path id="b" d="M55 56 A54 54 0 0 1 145 31 A54 54 0 0 1 210 96 A54 54 0 0 1 185 185 A54 54 0 0 1 95 209 A54 54 0 0 1 30 144 A54 54 0 0 1 55 56Z"/>
+<linearGradient id="a" x2=".23" y2="1"><stop stop-color="#9aeaff"/><stop offset=".25" stop-color="#2ecbff"/><stop offset=".66" stop-color="#078cff"/><stop offset="1" stop-color="#2938fb"/></linearGradient>
+<linearGradient id="p" x2=".15" y2="1"><stop stop-color="#005786"/><stop offset="1" stop-color="#02004c"/></linearGradient>
+<filter id="blur" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="12"/></filter>
+<filter id="s" x="-.5" y="-.5" width="2" height="2"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<use xlink:href="#b" fill="#064ea3" transform="translate(0 4)" filter="url(#s)" opacity=".5"/>
+<use xlink:href="#b" fill="#c1edff" stroke="#a3dcf9" stroke-width="3"/>
+<use xlink:href="#b" transform="translate(8 8) scale(.9333)" fill="#f4ffff" filter="url(#s)"/>
+<use xlink:href="#b" transform="translate(33 33) scale(.725)" fill="url(#a)" filter="url(#blur)"/>
+<path d="M84 107 Q76 78 105 85 L150 100 Q164 105 161 118 Q160 129 145 132 Q132 134 131 147 Q129 164 114 164 Q103 164 99 151Z" fill="url(#p)"/>
+</svg>
