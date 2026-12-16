@@ -28,7 +28,7 @@ public class Home extends Activity {
     root.setBackground(
         new android.graphics.drawable.GradientDrawable(
             android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-            new int[] {0xff268efc, 0xff46baff, 0xff8feaff}));
+            new int[] {0xff060910, 0xff102943, 0xff050910}));
     ScrollView scroll = new ScrollView(this);
     scroll.setFillViewport(true);
     root.addView(scroll);
@@ -54,6 +54,10 @@ public class Home extends Activity {
                         "Start Sky listens immediately. Speak one command at a time. Wait for"
                             + " Listening before the next one. Say Stop listening or tap the cloud"
                             + " to end. During read-aloud, tap to stop.\n\n"
+                            + "Come back to the home screen\n"
+                            + "Show buttons / Option two / Confirm tap\n"
+                            + "Send it / Confirm send\n"
+                            + "Open notifications / Volume up\n"
                             + "Call Amma / Confirm call\n"
                             + "WhatsApp Ravi saying Hello\n"
                             + "Text Priya saying I am here\n"
@@ -92,7 +96,7 @@ public class Home extends Activity {
     TextView title = label(this, "Sky", 38, -1);
     title.setLetterSpacing(-.04f);
     col.addView(title);
-    status = label(this, "Tap to start listening", 16, 0xffffffff);
+    status = label(this, "Voice control for your phone", 16, 0xffffffff);
     status.setPadding(0, d(6), 0, d(24));
     col.addView(status);
     col.addView(new View(this), new LinearLayout.LayoutParams(-1, 0, .6f));
@@ -103,7 +107,7 @@ public class Home extends Activity {
     lp.topMargin = d(14);
     col.addView(start, lp);
     TextView permissions = button(this, "Contacts & calls", v -> access());
-    permissions.setBackground(bg(0x22131f33));
+    permissions.setBackground(bg(0x16ffffff));
     col.addView(permissions, -1, -2);
     setContentView(root);
   }
@@ -197,6 +201,11 @@ public class Home extends Activity {
     Intent i = null;
     try {
       switch (k.action) {
+        case "louder":
+        case "quieter":
+          c.getSystemService(android.media.AudioManager.class)
+              .adjustStreamVolume(3, k.action.equals("louder") ? 1 : -1, 1);
+          return "Media volume";
         case "timer":
           int seconds = Integer.parseInt(k.value);
           i =
@@ -222,17 +231,25 @@ public class Home extends Activity {
           if (v.matches("వాట్సాప్|வாட்ஸ்அப்|व्हाट्सएप")) v = "WhatsApp";
           if (v.matches("కెమెరా|కెమేరా|கேமரா|कैमरा")) v = "Camera";
           if (v.matches("సెట్టింగ్స్|அமைப்புகள்|सेटिंग्स")) v = "Settings";
+          if (!v.equalsIgnoreCase("Whats App")) v = v.replaceFirst("(?i) (?:app|application)$", "");
           PackageManager pm = c.getPackageManager();
           for (ResolveInfo ri :
               pm.queryIntentActivities(
                   new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0))
-            if (ri.loadLabel(pm).toString().equalsIgnoreCase(v)) {
+            if (Request.key(ri.loadLabel(pm).toString()).equals(Request.key(v))) {
               i = pm.getLaunchIntentForPackage(ri.activityInfo.packageName);
               break;
             }
           if (v.equalsIgnoreCase("settings")) i = new Intent("android.settings.SETTINGS");
           if (v.equalsIgnoreCase("camera"))
             i = new Intent("android.media.action.STILL_IMAGE_CAMERA");
+          if (v.matches("(?i)wi-? ?fi(?: settings)?"))
+            i = new Intent("android.settings.WIFI_SETTINGS");
+          if (v.matches("(?i)bluetooth(?: settings)?"))
+            i = new Intent("android.settings.BLUETOOTH_SETTINGS");
+          if (v.matches("(?i)display settings"))
+            i = new Intent("android.settings.DISPLAY_SETTINGS");
+          if (v.matches("(?i)sound settings")) i = new Intent("android.settings.SOUND_SETTINGS");
           if (i == null) return "App not found • Use its exact name";
           break;
         case "youtube":
@@ -258,7 +275,7 @@ public class Home extends Activity {
           i = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + u));
           break;
         case "help":
-          return "Try “Open Camera” or “Search for rain”";
+          return "Try “Show buttons” or “Go home”";
         default:
           return "Use this in the floating bar";
       }

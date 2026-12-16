@@ -20,6 +20,9 @@ final class Request {
     String s =
         raw.trim()
             .replaceFirst("(?i)^(?:(?:hey sky|sky|please|can you|could you|okay sky)[, ]+)+", "");
+    if (s.matches(
+        "(?i)(?:open|launch) (?:the )?whats? ?app (?:app|application|messenger|business)"))
+      return null;
     Matcher m = match("(type|dictate|append|write) (.+)", s);
     if (m.matches()) return new Request("type", "", m.group(2));
     m = match("(?:tap|click|press) (.+)", s);
@@ -32,6 +35,14 @@ final class Request {
                 + " చెయ్|కాల్ చేయి|கால் பண்ணு|कॉल करो)[.?!]?",
             s);
     if (m.matches()) return new Request("call", m.group(1).replaceFirst("(కి|కు)$", ""), "");
+    m =
+        match(
+            "(.+?) (?:ki |ku |కి |కు |को )?(?:whats? ?app|వాట్సాప్|व्हाट्सएप)"
+                + " (?:chey|cheyyi|చేయి|చెయ్|karo|करो)(?: (.+))?",
+            s);
+    if (m.matches())
+      return new Request(
+          "wa", m.group(1).replaceFirst("(కి|కు)$", ""), m.group(2) == null ? "" : m.group(2));
     String wa = "(?:whats? ?app|వాట్సాప్|வாட்ஸ்அப்|व्हाट्सएप)";
     m =
         match(

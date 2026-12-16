@@ -20,6 +20,9 @@ final class Phone {
   List<String> options;
   AccessibilityNodeInfo target;
   long deadline;
+  String preview;
+  List<AccessibilityNodeInfo> buttons;
+  int page;
 
   Phone(Panel panel) {
     p = panel;
@@ -32,6 +35,9 @@ final class Phone {
     number = "";
     request = null;
     options = null;
+    buttons = null;
+    preview = null;
+    page = 0;
     target = null;
     if (p.board != null) p.board.setVisibility(8);
   }
@@ -39,9 +45,11 @@ final class Phone {
   void done(String message) {
     reset();
     p.status.setText(message);
+    p.result();
   }
 
   void ask(String step, String message) {
+    p.reveal();
     stage = step;
     p.board.setText(message);
     p.board.setVisibility(0);
@@ -65,6 +73,59 @@ final class Phone {
     }
     if (p.getSystemService(KeyguardManager.class).isKeyguardLocked()) {
       reset();
+      return true;
+    }
+    if (s.matches("show buttons|list buttons|show controls|what can i tap|show numbers")) {
+      reset();
+      listButtons();
+      return true;
+    }
+    if (stage.equals("buttons")) {
+      if (s.matches("next|next page|more|previous page")) {
+        page =
+            Math.max(
+                0, Math.min((options.size() - 1) / 5, page + (s.startsWith("previous") ? -1 : 1)));
+        showPage();
+        return true;
+      }
+      int j = Request.choice(s.replaceFirst("^(?:tap|select|press) ", ""));
+      if (j >= 0) {
+        int index = page * 5 + j;
+        if (index >= options.size()) {
+          showPage();
+          return true;
+        }
+        String label = options.get(index);
+        AccessibilityNodeInfo node = find(label);
+        if (node == null || !buttons.get(index).equals(node)) {
+          done("Screen changed or label repeated");
+          return true;
+        }
+        askTap(label, node);
+        return true;
+      }
+    }
+    if (s.matches("send it|send message|send the message|send this message|send now")) {
+      reset();
+      for (String label :
+          new String[] {"Send", "Send message", "Send SMS", "పంపు", "भेजें", "அனுப்பு"}) {
+        AccessibilityNodeInfo node = find(label);
+        if (node != null) {
+          askTap(label, node);
+          return true;
+        }
+      }
+      done("No unique Send button visible");
+      return true;
+    }
+    if (stage.equals("send") && s.equals("confirm send")) {
+      AccessibilityNodeInfo old = target, now = find(request.name);
+      boolean same = now != null && old.equals(now) && preview.equals(messageText(now));
+      reset();
+      done(
+          same && now.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+              ? "Send requested"
+              : "Draft or screen changed");
       return true;
     }
     if (stage.equals("choose")) {
@@ -117,7 +178,7 @@ final class Phone {
     if (next.kind.equals("tap")) {
       target = find(next.name);
       if (target == null) done("Need one visible button with that exact name");
-      else ask("tap", "Select “" + next.name + "”?\nSay Confirm tap");
+      else askTap(next.name, target);
       return true;
     }
     String n = Request.digits(next.name);
@@ -223,7 +284,7 @@ final class Phone {
       launch(
           new Intent(Intent.ACTION_SENDTO, Uri.fromParts("smsto", number, null))
               .putExtra("sms_body", text),
-          "Review in Messages, then tap Send");
+          "Review in Messages, say Send it");
       return;
     }
     String phone = Request.international(number, india());
@@ -241,7 +302,7 @@ final class Phone {
     Intent i = new Intent(Intent.ACTION_VIEW, uri).setPackage("com.whatsapp");
     try {
       p.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-      done("Review in WhatsApp, then tap Send");
+      done("Review in WhatsApp, say Send it");
     } catch (ActivityNotFoundException e) {
       launch(i.setPackage("com.whatsapp.w4b"), "Review in WhatsApp Business");
     }
@@ -281,26 +342,107 @@ final class Phone {
             : "Field does not support dictation");
   }
 
+  void askTap(String label, AccessibilityNodeInfo node) {
+    reset();
+    target = node;
+    request = new Request("tap", label, "");
+    if (label.matches("(?i)send|send message|send sms|పంపు|भेजें|அனுப்பு")) {
+      preview = messageText(node);
+      if (preview == null) {
+        done("Check the messaging app and draft");
+        return;
+      }
+      ask(
+          "send",
+          "Check the recipient in your chat\n“" + preview + "”\nSay Confirm send or Cancel");
+    } else ask("tap", "Select “" + label + "”?\nSay Confirm tap");
+  }
+
+  String messageText(AccessibilityNodeInfo button) {
+    String pkg = String.valueOf(button.getPackageName());
+    if (!pkg.equals("com.whatsapp")
+        && !pkg.equals("com.whatsapp.w4b")
+        && !pkg.equals(android.provider.Telephony.Sms.getDefaultSmsPackage(p))) return null;
+    AccessibilityNodeInfo r = root();
+    if (r == null || r.getWindowId() != button.getWindowId()) return null;
+    String body = null;
+    for (AccessibilityNodeInfo n : nodes(r)) {
+      if (!n.isEditable()
+          || !n.isVisibleToUser()
+          || n.isShowingHintText()
+          || n.getText() == null
+          || n.getText().length() == 0) continue;
+      if (body != null) return null;
+      body = n.getText().toString();
+    }
+    return body;
+  }
+
+  List<AccessibilityNodeInfo> nodes(AccessibilityNodeInfo r) {
+    List<AccessibilityNodeInfo> list = new ArrayList<>();
+    ArrayDeque<AccessibilityNodeInfo> q = new ArrayDeque<>();
+    q.add(r);
+    while (!q.isEmpty()) {
+      if (list.size() >= 600) return Collections.emptyList();
+      AccessibilityNodeInfo n = q.remove();
+      if (n.isPassword()) continue;
+      list.add(n);
+      for (int i = 0; i < n.getChildCount(); i++) {
+        AccessibilityNodeInfo c = n.getChild(i);
+        if (c != null) q.add(c);
+      }
+    }
+    return list;
+  }
+
+  AccessibilityNodeInfo clickable(AccessibilityNodeInfo n) {
+    for (int i = 0; i < 4 && n != null && !n.isClickable(); i++) n = n.getParent();
+    return n != null && n.isClickable() && n.isEnabled() && n.isVisibleToUser() ? n : null;
+  }
+
+  void listButtons() {
+    AccessibilityNodeInfo r = root();
+    if (r == null) {
+      done("No accessible window");
+      return;
+    }
+    options = new ArrayList<>();
+    buttons = new ArrayList<>();
+    for (AccessibilityNodeInfo n : nodes(r)) {
+      if (!n.isVisibleToUser() || n.isEditable() || !n.isEnabled()) continue;
+      CharSequence t = n.getContentDescription();
+      if (t == null || t.length() == 0) t = n.getText();
+      if (t == null || t.length() == 0 || t.length() > 60) continue;
+      AccessibilityNodeInfo b = clickable(n);
+      if (b == null || buttons.contains(b)) continue;
+      buttons.add(b);
+      options.add(t.toString().trim());
+    }
+    if (options.isEmpty()) {
+      done("No labelled buttons found");
+      return;
+    }
+    showPage();
+  }
+
+  void showPage() {
+    StringBuilder b = new StringBuilder("Say Option one");
+    if (options.size() > 5) b.append("  ·  Next page");
+    for (int j = 0; j < 5 && page * 5 + j < options.size(); j++)
+      b.append("\n").append(j + 1).append("    ").append(options.get(page * 5 + j));
+    ask("buttons", b.toString());
+  }
+
   AccessibilityNodeInfo find(String label) {
     AccessibilityNodeInfo r = root(), match = null;
     if (r == null) return null;
-    ArrayDeque<AccessibilityNodeInfo> q = new ArrayDeque<>();
-    q.add(r);
-    int count = 0;
-    while (!q.isEmpty()) {
-      if (++count > 600) return null;
-      AccessibilityNodeInfo n = q.remove();
-      if (n.isPassword()) continue;
-      for (int i = 0; i < n.getChildCount(); i++) {
-        AccessibilityNodeInfo child = n.getChild(i);
-        if (child != null) q.add(child);
-      }
+    for (AccessibilityNodeInfo n : nodes(r)) {
       if (!n.isVisibleToUser() || !n.isEnabled()) continue;
       CharSequence t = n.getText(), d = n.getContentDescription();
       if (!(t != null && label.equalsIgnoreCase(t.toString().trim())
           || d != null && label.equalsIgnoreCase(d.toString().trim()))) continue;
-      for (int i = 0; i < 4 && n != null && !n.isClickable(); i++) n = n.getParent();
-      if (n == null || !n.isClickable() || !n.isVisibleToUser() || !n.isEnabled()) continue;
+      n = clickable(n);
+      if (n == null) continue;
       if (match != null && !match.equals(n)) return null;
       match = n;
     }

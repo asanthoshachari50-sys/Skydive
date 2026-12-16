@@ -3,6 +3,7 @@ package sky.mobile;
 import static sky.mobile.UI.*;
 
 import android.accessibilityservice.*;
+import android.content.Intent;
 import android.graphics.*;
 import android.graphics.drawable.*;
 import android.os.*;
@@ -15,7 +16,32 @@ import java.util.*;
 public class Panel extends AccessibilityService {
   static Panel live;
   WindowManager wm;
-  LinearLayout box;
+  LinearLayout box, transcript;
+  final Handler display = new Handler(Looper.getMainLooper());
+  final Runnable fold =
+      () -> {
+        if (box != null && this.board.getVisibility() != View.VISIBLE && this.studio.job == null)
+          transcript.setVisibility(View.GONE);
+      };
+
+  void reveal() {
+    display.removeCallbacks(fold);
+    if (box != null) transcript.setVisibility(View.VISIBLE);
+  }
+
+  void compact() {
+    display.removeCallbacks(fold);
+    display.postDelayed(fold, 3600);
+  }
+
+  long resultUntil;
+
+  void result() {
+    resultUntil = SystemClock.elapsedRealtime() + 3000;
+    reveal();
+    compact();
+  }
+
   TextView status, caption, board;
   final Studio studio = new Studio(this);
   final Phone phone = new Phone(this);
@@ -63,6 +89,8 @@ public class Panel extends AccessibilityService {
   }
 
   void hide() {
+    display.removeCallbacks(fold);
+    resultUntil = 0;
     studio.close();
     phone.reset();
     clear();
@@ -103,17 +131,18 @@ public class Panel extends AccessibilityService {
     GradientDrawable glow = new GradientDrawable();
     glow.setShape(GradientDrawable.OVAL);
     glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-    glow.setGradientRadius(d(39));
+    glow.setGradientRadius(d(34));
     glow.setColors(new int[] {0xff00bbff, 0x9934dfff, 0x0000bfff});
     cloud.setBackground(glow);
     cloud.setPadding(d(7), d(7), d(7), d(7));
     cloud.setOnClickListener(v -> end());
-    box.addView(cloud, d(78), d(78));
-    LinearLayout transcript = new LinearLayout(this);
+    box.addView(cloud, d(68), d(68));
+    transcript = new LinearLayout(this);
     transcript.setOrientation(1);
     transcript.setGravity(17);
-    GradientDrawable card = bg(0xee101823);
-    card.setCornerRadius(d(20));
+    GradientDrawable card = bg(0xf00d121e);
+    card.setCornerRadius(d(22));
+    card.setStroke(d(1), 0x404ebaff);
     transcript.setBackground(card);
     transcript.setPadding(d(15), d(8), d(15), d(9));
     caption = label(this, "Say “Stop listening” to exit", 16, -1);
@@ -147,6 +176,27 @@ public class Panel extends AccessibilityService {
     wm.addView(box, pos);
     box.setAlpha(0);
     box.animate().alpha(1).setDuration(180).start();
+    compact();
+  }
+
+  void goHome() {
+    boolean ok = false;
+    try {
+      ok = performGlobalAction(GLOBAL_ACTION_HOME);
+    } catch (RuntimeException ignored) {
+    }
+    if (!ok) {
+      try {
+        startActivity(
+            new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+        ok = true;
+      } catch (RuntimeException ignored) {
+      }
+    }
+    status.setText(ok ? "Home requested" : "Check Sky in Accessibility");
   }
 
   void run(String s) {
@@ -160,7 +210,16 @@ public class Panel extends AccessibilityService {
         end();
         return;
       case "home":
-        ok = performGlobalAction(GLOBAL_ACTION_HOME);
+        goHome();
+        return;
+      case "notifications":
+        ok = performGlobalAction(GLOBAL_ACTION_NOTIFICATIONS);
+        break;
+      case "quick":
+        ok = performGlobalAction(GLOBAL_ACTION_QUICK_SETTINGS);
+        break;
+      case "shot":
+        ok = Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_TAKE_SCREENSHOT);
         break;
       case "back":
         ok = performGlobalAction(GLOBAL_ACTION_BACK);

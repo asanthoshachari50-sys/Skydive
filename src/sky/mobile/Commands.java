@@ -11,7 +11,10 @@ class Commands {
         .replaceAll("[,，]+", " ")
         .replaceAll("\\s+", " ")
         .trim()
-        .replaceFirst("(?i)^(?:(?:hey sky|sky|please|okay sky|ok sky) )+", "")
+        .replaceFirst(
+            "(?i)^(?:(?:hey sky|hey|sky|please|okay sky|ok sky|can you|could you|would you|i want"
+                + " you to|will you) )+",
+            "")
         .replaceFirst("(?i) please$", "");
   }
 
@@ -32,6 +35,68 @@ class Commands {
     String s = clean(raw);
     String lo = s.toLowerCase(Locale.ROOT);
     if (explicitStop(raw)) {
+      action = "exit";
+      return;
+    }
+    String nav =
+        lo.replaceFirst(" (?:now|again|for me|please|okay)$", "")
+            .replace("comeback", "come back")
+            .replace("homescreen", "home screen");
+    if (nav.matches(
+        "(?:(?:go|come|take|bring|return|switch|head|move|navigate|get|back|open|show|display|reach|jump)(?:"
+            + " me)?(?: back)?(?: me)?(?: to| into)? )?(?:(?:the|my|phone|my phone|mobile|your)"
+            + " )?(?:home(?: page| screen| menu)?|main screen|launcher|desktop|start"
+            + " screen)|home(?: screen)? (?:ki|ku|pe|par) (?:vellu|vellu"
+            + " ra|po|jao|chalo|vellandi)|హోమ్(?: స్క్రీన్)? ?(?:కి|కు) (?:వెళ్ళు|వెళ్లు|పో)|హోమ్"
+            + " స్క్రీన్|హోం స్క్రీన్|होम स्क्रीन पर जाओ|ஹோம் ஸ்கிரீன்|முகப்பு திரை")) {
+      action = "home";
+      return;
+    }
+    if (nav.matches(
+        "come back|go backwards|take me back|previous screen|go back one screen|go back to (?:the"
+            + " )?previous (?:page|screen)|back (?:po|vellu|jao)|close (?:this |the |current"
+            + " )?app")) {
+      action = "back";
+      return;
+    }
+    if (nav.matches(
+        "show (?:the )?recent apps|open recent apps|switch apps|show open apps|app switcher")) {
+      action = "recent";
+      return;
+    }
+    if (nav.matches(
+        "show notifications|open notifications|pull down notifications|notification shade")) {
+      action = "notifications";
+      return;
+    }
+    if (nav.matches("quick settings|open quick settings|show quick settings|open control center")) {
+      action = "quick";
+      return;
+    }
+    if (nav.matches("take (?:a )?screen ?shot|screen ?shot")) {
+      action = "shot";
+      return;
+    }
+    if (nav.matches("volume up|increase (?:the )?volume|turn (?:the )?volume up|louder")) {
+      action = "louder";
+      return;
+    }
+    if (nav.matches(
+        "volume down|decrease (?:the )?volume|reduce (?:the )?volume|turn (?:the )?volume"
+            + " down|quieter")) {
+      action = "quieter";
+      return;
+    }
+    if (nav.matches("swipe up|move down|scroll (?:the )?(?:page|screen) down")) {
+      action = "down";
+      return;
+    }
+    if (nav.matches("swipe down|move up|scroll (?:the )?(?:page|screen) up")) {
+      action = "up";
+      return;
+    }
+    if (nav.matches(
+        "stop the session|stop listening to me now|shut down sky|stop sky listening|quit sky")) {
       action = "exit";
       return;
     }
@@ -185,7 +250,22 @@ class Commands {
       {"web", "వెతుకు ", "தேடு ", "खोजो ", "search for ", "search ", "google "},
       {"draft", "draft ", "message "},
       {"dial", "call ", "dial "},
-      {"open", "open the ", "ఓపెన్ చెయ్ ", "తెరువు ", "open ", "launch ", "ఓపెన్ ", "खोलो ", "திற "}
+      {
+        "open",
+        "open the ",
+        "start the ",
+        "start ",
+        "switch to ",
+        "go to ",
+        "bring up ",
+        "ఓపెన్ చెయ్ ",
+        "తెరువు ",
+        "open ",
+        "launch ",
+        "ఓపెన్ ",
+        "खोलो ",
+        "திற "
+      }
     };
     for (String[] row : verbs)
       for (int i = 1; i < row.length; i++)

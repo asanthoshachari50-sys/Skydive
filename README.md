@@ -1,4 +1,4 @@
-# Sky 0.6 for Android
+# Sky 0.7 for Android
 
 Independent Android voice controller. Tap **Start Sky** to start a microphone session with a glowing cloud at the top of the screen. No keyboard, account or API key is required.
 
@@ -9,7 +9,14 @@ Independent Android voice controller. Tap **Start Sky** to start a microphone se
 3. Say one command at a time. The caption shows partial words when your recognizer provides them and the final result otherwise. Wait for Listening before the next request.
 4. Say **Stop**, **Stop listen** or **Stop listening**. Tap the cloud or caption at any time to close the session, including during read-aloud or if Android misses a command. The notification also stops Sky when shown.
 
-The session ends on screen off, repeated silence or a recognition failure. Speaking is turn-based, with short gaps while actions run. A new session requires another tap on Start Sky. Stopping does not undo a completed action. Turn off Sky in Accessibility to revoke screen access.
+The caption collapses to the cloud between commands. The session ends on screen off, after roughly ten minutes without a command, when starting a direct call, or when speech recovery fails. Android 12+ tries on-device recognition where available. Android 13+ requests segmented speech so compatible engines can deliver multiple commands without restarting. Other engines may restart between turns and play a system chime. Sky does not mute the phone. If local recognition fails, the default Android provider may process speech online. A new session requires another tap on Start Sky. Stopping does not undo a completed action. Turn off Sky in Accessibility to revoke screen access.
+
+## Navigation and follow-up commands
+
+- Say “Open YouTube”, wait for the listening indicator and say “Come back to the home screen”. Sky requests Android Home and tries the launcher intent if Android rejects the request. “Come back” alone goes back one screen.
+- Say “Show buttons” for a page of accessible labels. Say “Next page” or “Option two”, check the selected label, and say “Confirm tap”. Repeated labels and changed targets can prevent selection.
+- Try “Volume down”, “Open notifications”, “Open quick settings”, “Open Bluetooth settings” or “Take a screenshot”. Screen capture requires Android 9 or newer and an eligible screen.
+- After checking a draft in WhatsApp or the default SMS app, say “Send it”. Check the recipient in the app and say “Confirm send” or “Cancel”. Sky checks for the same visible button and unchanged editable text. It cannot independently verify the recipient. A click request does not confirm delivery.
 
 ## Calling, messaging and dictation
 
@@ -64,6 +71,6 @@ Use Linux, Java 21 with keytool, zip, Android SDK platform 35, build tools 35.0.
     bash test.sh
     bash build.sh
 
-The build creates ../Sky-0.6.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
+The build creates ../Sky-0.7.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
 
 For device testing, try a search followed by Stop listening. Wait through a full recognition interval and confirm the cloud and microphone indicator disappear. Start again and tap the cloud during speech. Repeat after a screen lock and in your selected language.
