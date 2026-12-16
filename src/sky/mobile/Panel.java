@@ -16,17 +16,17 @@ import java.util.*;
 public class Panel extends AccessibilityService {
   static Panel live;
   WindowManager wm;
-  LinearLayout box, transcript;
+  LinearLayout box, prompt;
   final Handler display = new Handler(Looper.getMainLooper());
   final Runnable fold =
       () -> {
         if (box != null && this.board.getVisibility() != View.VISIBLE && this.studio.job == null)
-          transcript.setVisibility(View.GONE);
+          prompt.setVisibility(View.GONE);
       };
 
   void reveal() {
     display.removeCallbacks(fold);
-    if (box != null) transcript.setVisibility(View.VISIBLE);
+    if (box != null) prompt.setVisibility(View.VISIBLE);
   }
 
   void compact() {
@@ -38,11 +38,21 @@ public class Panel extends AccessibilityService {
 
   void result() {
     resultUntil = SystemClock.elapsedRealtime() + 3000;
+    if (board.getVisibility() != View.VISIBLE
+        && status
+            .getText()
+            .toString()
+            .matches(
+                "App opened|Opened .*|Done|Home requested|Media volume|Media request sent|Text"
+                    + " entered|Scrolled .*|Tap requested|Highlighted.*")) {
+      listening();
+      return;
+    }
     reveal();
     compact();
   }
 
-  TextView status, caption, board;
+  TextView status, board;
   final Studio studio = new Studio(this);
   final Phone phone = new Phone(this);
   ImageView cloud;
@@ -92,7 +102,7 @@ public class Panel extends AccessibilityService {
     display.removeCallbacks(fold);
     resultUntil = 0;
     studio.close();
-    phone.reset();
+    phone.endSession();
     clear();
     if (box != null) {
       if (box.isAttachedToWindow() || box.getParent() != null) wm.removeView(box);
@@ -137,30 +147,27 @@ public class Panel extends AccessibilityService {
     cloud.setPadding(d(7), d(7), d(7), d(7));
     cloud.setOnClickListener(v -> end());
     box.addView(cloud, d(68), d(68));
-    transcript = new LinearLayout(this);
-    transcript.setOrientation(1);
-    transcript.setGravity(17);
+    prompt = new LinearLayout(this);
+    prompt.setOrientation(1);
+    prompt.setGravity(17);
     GradientDrawable card = bg(0xf00d121e);
     card.setCornerRadius(d(22));
     card.setStroke(d(1), 0x404ebaff);
-    transcript.setBackground(card);
-    transcript.setPadding(d(15), d(8), d(15), d(9));
-    caption = label(this, "Say “Stop listening” to exit", 16, -1);
-    caption.setMaxLines(3);
-    caption.setEllipsize(android.text.TextUtils.TruncateAt.START);
+    prompt.setBackground(card);
+    prompt.setPadding(d(15), d(8), d(15), d(9));
     status = label(this, "Starting…", 12, 0xffa1e6ff);
     status.setPadding(0, d(3), 0, 0);
-    transcript.addView(caption);
-    transcript.addView(status);
+    prompt.addView(status);
     board = label(this, "", 14, 0xffe6f6ff);
     board.setGravity(Gravity.START);
     board.setMaxWidth(d(260));
     board.setMaxLines(12);
     board.setPadding(0, d(14), 0, d(5));
     board.setVisibility(8);
-    transcript.addView(board);
-    transcript.setOnClickListener(v -> end());
-    box.addView(transcript);
+    prompt.addView(board);
+    prompt.setOnClickListener(v -> end());
+    box.addView(prompt);
+    prompt.setVisibility(View.GONE);
     pos =
         new WindowManager.LayoutParams(
             -2,
@@ -171,9 +178,9 @@ public class Panel extends AccessibilityService {
             PixelFormat.TRANSLUCENT);
     pos.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
     pos.y = d(5);
-    caption.setMaxWidth(d(270));
     status.setMaxWidth(d(270));
     wm.addView(box, pos);
+    phone.preload();
     box.setAlpha(0);
     box.animate().alpha(1).setDuration(180).start();
     compact();
@@ -199,6 +206,13 @@ public class Panel extends AccessibilityService {
     status.setText(ok ? "Home requested" : "Check Sky in Accessibility");
   }
 
+  void listening() {
+    if (box != null && board.getVisibility() != View.VISIBLE && studio.job == null) {
+      display.removeCallbacks(fold);
+      prompt.setVisibility(View.GONE);
+    }
+  }
+
   void run(String s) {
     clear();
     if (phone.handle(s)) return;
@@ -209,6 +223,9 @@ public class Panel extends AccessibilityService {
       case "exit":
         end();
         return;
+      case "lock":
+        ok = Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+        break;
       case "home":
         goHome();
         return;
@@ -305,7 +322,7 @@ public class Panel extends AccessibilityService {
               if (current == ring) clear();
             },
             3000);
-        return "Highlighted • " + k.value;
+        return "Highlighted";
       }
       if (k.action.equals("read")) {
         lines.append(t).append(". ");

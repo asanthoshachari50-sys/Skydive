@@ -21,13 +21,17 @@ final class Request {
         raw.trim()
             .replaceFirst("(?i)^(?:(?:hey sky|sky|please|can you|could you|okay sky)[, ]+)+", "");
     if (s.matches(
-        "(?i)(?:open|launch) (?:the )?whats? ?app (?:app|application|messenger|business)"))
+        "(?i)(?:open |launch )?(?:the )?whats? ?app (?:app|application|messenger|business)"))
       return null;
     Matcher m = match("(type|dictate|append|write) (.+)", s);
     if (m.matches()) return new Request("type", "", m.group(2));
     m = match("(?:tap|click|press) (.+)", s);
     if (m.matches()) return new Request("tap", Commands.clean(m.group(1)), "");
-    m = match("(?:call|dial|phone|ring|make a call to|కాల్ చేయి|கால் பண்ணு|कॉल करो) (.+)", s);
+    m =
+        match(
+            "(?:call up|call|dial|phone|ring|make a call to|place a call to|give a call to|make a"
+                + " phone call to|కాల్ చేయి|கால் பண்ணு|कॉल करो) (.+)",
+            s);
     if (m.matches()) return new Request("call", Commands.clean(m.group(1)), "");
     m =
         match(

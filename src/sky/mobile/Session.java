@@ -217,8 +217,7 @@ public class Session extends Service {
         if (last) onError(7);
         return;
       }
-      panel.reveal();
-      panel.caption.setText(text);
+      if (!last) panel.listening();
       Commands command = new Commands(text);
       if (command.action.equals("exit")) {
         finish();
@@ -324,8 +323,7 @@ public class Session extends Service {
 
     public void onBeginningOfSpeech() {
       if (current()) {
-        panel.reveal();
-        panel.caption.setText("…");
+        panel.listening();
         panel.status.setText("Listening…");
       }
     }

@@ -1,4 +1,4 @@
-# Sky 0.7 for Android
+# Sky 0.8 for Android
 
 Independent Android voice controller. Tap **Start Sky** to start a microphone session with a glowing cloud at the top of the screen. No keyboard, account or API key is required.
 
@@ -6,10 +6,19 @@ Independent Android voice controller. Tap **Start Sky** to start a microphone se
 
 1. Choose a speech language in the upper left. Select Set up Sky and review the accessibility disclosure. Enable Sky in Android Accessibility only if you trust the app.
 2. Return to Sky, tap Start Sky and allow microphone access. Look for the listening indicator.
-3. Say one command at a time. The caption shows partial words when your recognizer provides them and the final result otherwise. Wait for Listening before the next request.
-4. Say **Stop**, **Stop listen** or **Stop listening**. Tap the cloud or caption at any time to close the session, including during read-aloud or if Android misses a command. The notification also stops Sky when shown.
+3. Say one command at a time. The glowing cloud reacts to your voice. Sky hides both partial and final speech transcripts.
+4. Say **Stop**, **Stop listen** or **Stop listening**. Tap the cloud at any time to close the session, including during read-aloud or if Android misses a command. The notification also stops Sky when shown.
 
-The caption collapses to the cloud between commands. The session ends on screen off, after roughly ten minutes without a command, when starting a direct call, or when speech recovery fails. Android 12+ tries on-device recognition where available. Android 13+ requests segmented speech so compatible engines can deliver multiple commands without restarting. Other engines may restart between turns and play a system chime. Sky does not mute the phone. If local recognition fails, the default Android provider may process speech online. A new session requires another tap on Start Sky. Stopping does not undo a completed action. Turn off Sky in Accessibility to revoke screen access.
+Brief prompts can appear for choices, confirmations, errors and requested results. The session ends on screen off, after roughly ten minutes without a command, when starting a direct call, or when speech recovery fails. Android 12+ tries on-device recognition where available. Android 13+ requests segmented speech so compatible engines can deliver multiple commands without restarting. Other engines may restart between turns and play a system chime. Sky does not mute the phone. If local recognition fails, the default Android provider may process speech online. A new session requires another tap on Start Sky. Stopping does not undo a completed action. Turn off Sky in Accessibility to revoke screen access.
+
+## Opening apps and searching
+
+- Say the app label alone, like “Instagram”, or “Open Instagram”. Try “List my apps”, “Next page”, then “Option two”. Sky uses launchable apps visible to Android in the current profile. Built-in commands can take priority over an app name. Say “Open” before a conflicting name.
+- Say “Open Chrome and search for trains to Chennai”. Or say “Open Chrome”, then “Search for trains to Chennai” within 30 seconds. “Open Chrome and search” prompts for a query. These searches use Google in Chrome. Chrome must be installed and enabled.
+- Try “Search Maps for coffee” or “Search Play Store for podcasts”. Maps uses the Android map handler.
+- Say “Call”, wait for the prompt, then give a contact name. Check the number and say “Confirm call”. “Open dial pad” and “Show recent calls” depend on the phone app.
+- Say “Set an alarm for 6:30 AM”, “Show alarms”, “Battery level”, “What is the date today”, “Set volume to 40 percent”, “Mute music”, “Unmute music”, “Open video camera”, or “Open location settings”. The clock may require confirmation. Opening the video camera does not start recording.
+- “Lock my phone” requests screen lock on Android 9 or later and ends listening when the screen turns off. Unlock and start a new session to resume.
 
 ## Navigation and follow-up commands
 
@@ -27,7 +36,7 @@ Under **Contacts & calls**, grant Contacts to match saved names locally. Reopen 
 - Multiple numbers appear as choices. Say “Option two” or “Cancel”. Prompts expire after 30 seconds. Use a full international number to skip contacts.
 - “Tap Search” then “Confirm tap” requests a click on one matching visible control. Verify the screen before confirming. “Type hello” appends to a focused editable field outside passwords. Avoid sensitive screens. App support varies.
 
-Names, numbers and messages can appear on the overlay. Android speech providers may process spoken data online. No contact database is copied to disk. Receiving apps get the selected number and draft. A spoken confirmation is not speaker authentication.
+Names and numbers can appear during confirmation. Sky checks a draft in memory without echoing its text in the send prompt. Android speech providers may process spoken data online. No contact database is copied to disk. Receiving apps get the selected number and draft. A spoken confirmation is not speaker authentication.
 
 ## Try these commands
 
@@ -59,7 +68,7 @@ This uses a fixed template, a synthesized melody and optional Android speech syn
 
 ## Privacy
 
-The transcript is visible over other apps. Sky does not save audio, transcripts or screen text and requests no direct internet access. Android speech and text-to-speech providers may process data online. External apps receive queries you request. Accessibility can see screen content. Read and find skip password and editable nodes. Avoid sensitive screens.
+The overlay does not display a running transcript. Searches, message drafts and dictated text are visible inside their destination apps. Sky indexes launcher labels locally for the session. Sky does not save audio, transcripts or screen text and requests no direct internet access. Android speech and text-to-speech providers may process data online. External apps receive queries you request. Accessibility can see screen content. Read and find skip password and editable nodes. Avoid sensitive screens.
 
 ## Build and test
 
@@ -71,6 +80,6 @@ Use Linux, Java 21 with keytool, zip, Android SDK platform 35, build tools 35.0.
     bash test.sh
     bash build.sh
 
-The build creates ../Sky-0.7.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
+The build creates ../Sky-0.8.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
 
 For device testing, try a search followed by Stop listening. Wait through a full recognition interval and confirm the cloud and microphone indicator disappear. Start again and tap the cloud during speech. Repeat after a screen lock and in your selected language.

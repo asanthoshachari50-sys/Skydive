@@ -38,6 +38,7 @@ class Commands {
       action = "exit";
       return;
     }
+    if (Everyday.parse(this, s)) return;
     String nav =
         lo.replaceFirst(" (?:now|again|for me|please|okay)$", "")
             .replace("comeback", "come back")

@@ -23,6 +23,63 @@ final class Phone {
   String preview;
   List<AccessibilityNodeInfo> buttons;
   int page;
+  AppList apps;
+  List<Integer> picks;
+  long chromeUntil;
+
+  void endSession() {
+    reset();
+    apps = null;
+    chromeUntil = 0;
+  }
+
+  void preload() {
+    final Object session = p.box;
+    worker.execute(
+        () -> {
+          try {
+            AppList loaded = new AppList(p);
+            ui.post(
+                () -> {
+                  if (p.box == session && apps == null) apps = loaded;
+                });
+          } catch (RuntimeException ignored) {
+          }
+        });
+  }
+
+  AppList apps() {
+    if (apps == null) apps = new AppList(p);
+    return apps;
+  }
+
+  void showApps() {
+    StringBuilder rows = new StringBuilder("Say Option one  ·  Next page");
+    for (int i = 0; i < 5 && page * 5 + i < picks.size(); i++) {
+      int id = picks.get(page * 5 + i);
+      rows.append("\n").append(i + 1).append("   ").append(apps.labels.get(id));
+      if (apps.matches(apps.labels.get(id)).size() > 1)
+        rows.append("  ").append(apps.ids.get(id).getPackageName());
+    }
+    ask("apps", rows.toString());
+  }
+
+  boolean openApp(String name, boolean list) {
+    AppList index = apps();
+    List<Integer> found = index.matches(name);
+    if (list) {
+      found.clear();
+      for (int n = 0; n < index.labels.size(); n++) found.add(n);
+    }
+    if (found.isEmpty()) return false;
+    reset();
+    if (found.size() == 1) done(index.launch(p, found.get(0)));
+    else {
+      picks = found;
+      showApps();
+    }
+    return true;
+  }
 
   Phone(Panel panel) {
     p = panel;
@@ -34,6 +91,7 @@ final class Phone {
     stage = "";
     number = "";
     request = null;
+    picks = null;
     options = null;
     buttons = null;
     preview = null;
@@ -73,6 +131,65 @@ final class Phone {
     }
     if (p.getSystemService(KeyguardManager.class).isKeyguardLocked()) {
       reset();
+      return true;
+    }
+    Commands cmd = new Commands(raw);
+    boolean inChrome = SystemClock.elapsedRealtime() < chromeUntil;
+    chromeUntil = 0;
+    if (stage.equals("apps")) {
+      if (s.matches("next|more|next page|previous page")) {
+        page =
+            Math.max(
+                0, Math.min((picks.size() - 1) / 5, page + (s.startsWith("previous") ? -1 : 1)));
+        showApps();
+        return true;
+      }
+      int j = Request.choice(s);
+      if (j >= 0) {
+        if (page * 5 + j < picks.size()) done(apps.launch(p, picks.get(page * 5 + j)));
+        else showApps();
+        return true;
+      }
+    }
+    if (stage.equals("query")
+        && cmd.action.matches("help|web|chrome")
+        && Request.parse(raw) == null) {
+      String q = cmd.action.matches("web|chrome") ? cmd.value : raw.trim();
+      reset();
+      cmd.action = "chrome";
+      cmd.value = q;
+      done(Home.launch(p, cmd));
+      return true;
+    }
+    if (stage.equals("who") && cmd.action.equals("help") && Request.parse(raw) == null) {
+      reset();
+      return handle("call " + raw);
+    }
+    if (cmd.action.equals("callWho")) {
+      reset();
+      ask("who", "Who should I call?");
+      return true;
+    }
+    if (cmd.action.equals("askChrome")) {
+      reset();
+      ask("query", "What should I search for?");
+      return true;
+    }
+    if (cmd.action.equals("chromeApp")) {
+      reset();
+      String result = Home.launch(p, cmd);
+      if (result.startsWith("Opened")) chromeUntil = SystemClock.elapsedRealtime() + 30000;
+      done(result);
+      return true;
+    }
+    if (inChrome && cmd.action.equals("web")) cmd.action = "chrome";
+    if (cmd.action.matches("chrome|store|places|callLog|dialer")) {
+      reset();
+      done(Home.launch(p, cmd));
+      return true;
+    }
+    if (cmd.action.equals("listApps")) {
+      if (!openApp("", true)) done("No launcher apps available");
       return true;
     }
     if (s.matches("show buttons|list buttons|show controls|what can i tap|show numbers")) {
@@ -158,6 +275,9 @@ final class Phone {
               : "Screen changed or button unavailable");
       return true;
     }
+    if (!stage.equals("body")
+        && cmd.action.matches("help|youtube|web")
+        && openApp(Commands.clean(raw), false)) return true;
     Request next = Request.parse(raw);
     if (stage.equals("body")
         && (next == null || next.kind.equals("type"))
@@ -190,7 +310,7 @@ final class Phone {
       done("Enable Contacts in Sky or use a phone number");
       return true;
     }
-    ask("lookup", "Looking for " + next.name);
+    ask("lookup", "Checking contacts…");
     int ticket = token;
     worker.execute(
         () -> {
@@ -352,9 +472,7 @@ final class Phone {
         done("Check the messaging app and draft");
         return;
       }
-      ask(
-          "send",
-          "Check the recipient in your chat\n“" + preview + "”\nSay Confirm send or Cancel");
+      ask("send", "Check the recipient and draft in your chat\nSay Confirm send or Cancel");
     } else ask("tap", "Select “" + label + "”?\nSay Confirm tap");
   }
 

@@ -3,6 +3,9 @@ package sky.mobile;
 public class Test {
   public static void main(String[] args) {
     String[][] phoneCases = {
+      {"Place a call to Priya", "call", "Priya", ""},
+      {"Call up Ravi", "call", "Ravi", ""},
+      {"Give a call to Amma", "call", "Amma", ""},
       {"Open WhatsApp and send hi to Ravi", "wa", "Ravi", "hi"},
       {"Send good morning to Amma on WhatsApp", "wa", "Amma", "good morning"},
       {
@@ -68,6 +71,18 @@ public class Test {
     a.update("discard draft");
     if (a.lines != null) throw new AssertionError();
     System.out.println("Storyboard checks passed");
+    for (String[] pair :
+        new String[][] {
+          {"Whats App", "WhatsApp"},
+          {"You Tube", "YouTube"},
+          {"Google Maps", "Maps"},
+          {"Insta", "Instagram"},
+          {"G Mail", "Gmail"},
+          {"Jio Saavn", "JioSaavn"},
+          {"క్రోమ్", "Chrome"}
+        })
+      if (!Everyday.appKey(pair[0]).equals(Everyday.appKey(pair[1])))
+        throw new AssertionError(pair[0]);
     Gate gate = new Gate();
     gate.start();
     int old = gate.next();
@@ -79,6 +94,43 @@ public class Test {
     if (gate.valid(pending)) throw new AssertionError("previous session");
     System.out.println("3 session checks passed");
     String[][] cases = {
+      {"Open Chrome and search for train tickets to Chennai", "chrome", "train tickets to Chennai"},
+      {"Open Google Chrome and search weather in Gudur", "chrome", "weather in Gudur"},
+      {"Please open Chrome and then look up C++ basics", "chrome", "C++ basics"},
+      {"Search in chrome for CSE jobs", "chrome", "CSE jobs"},
+      {"Search for railway tickets on Chrome", "chrome", "railway tickets"},
+      {"Open Chrome and search", "askChrome", ""},
+      {"Search Chrome", "askChrome", ""},
+      {"Chrome", "chromeApp", ""},
+      {"Open Chrome", "chromeApp", ""},
+      {"Search maps for ice cream", "places", "ice cream"},
+      {"Open Play Store and search for Spotify", "store", "Spotify"},
+      {"Open YouTube and search Python", "youtube", "Python"},
+      {"Open Google Maps and search for cafes", "places", "cafes"},
+      {"List my apps", "listApps", ""},
+      {"Show installed apps", "listApps", ""},
+      {"Google Chrome", "chromeApp", ""},
+      {"Call", "callWho", ""},
+      {"Open dial pad", "dialer", ""},
+      {"Show my recent calls", "callLog", ""},
+      {"Set an alarm for 6:30 am", "alarm", "390"},
+      {"Set alarm for 12 AM", "alarm", "0"},
+      {"Set alarm at 12 pm", "alarm", "720"},
+      {"Set an alarm for 9 p.m.", "alarm", "1260"},
+      {"Set alarm for 24:99", "help", ""},
+      {"Open alarms", "alarms", ""},
+      {"What's my battery level", "battery", ""},
+      {"What is the date today", "date", ""},
+      {"Set volume to 40 percent", "volume", "40"},
+      {"Set the media volume to 65%", "volume", "65"},
+      {"Volume 101%", "help", ""},
+      {"Mute music", "mute", ""},
+      {"Unmute media", "unmute", ""},
+      {"Lock my phone", "lock", ""},
+      {"Open video camera", "videoCamera", ""},
+      {"Open location settings", "open", "location settings"},
+      {"Draft lock my phone", "draft", "lock my phone"},
+      {"Type open Chrome and search for milk", "help", ""},
       {"comeback to home screen", "home", ""},
       {"Hey come back to the home screen", "home", ""},
       {"Go back to my home screen", "home", ""},

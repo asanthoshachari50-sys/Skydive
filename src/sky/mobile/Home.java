@@ -54,6 +54,12 @@ public class Home extends Activity {
                         "Start Sky listens immediately. Speak one command at a time. Wait for"
                             + " Listening before the next one. Say Stop listening or tap the cloud"
                             + " to end. During read-aloud, tap to stop.\n\n"
+                            + "Say an app name or List my apps\n"
+                            + "Open Chrome and search for trains\n"
+                            + "Search Maps for cafés\n"
+                            + "Set an alarm for 7 AM\n"
+                            + "Set volume to 40 percent\n"
+                            + "Battery level / Lock my phone\n"
                             + "Come back to the home screen\n"
                             + "Show buttons / Option two / Confirm tap\n"
                             + "Send it / Confirm send\n"
@@ -201,6 +207,66 @@ public class Home extends Activity {
     Intent i = null;
     try {
       switch (k.action) {
+        case "chromeApp":
+          i =
+              new Intent(Intent.ACTION_MAIN)
+                  .addCategory(Intent.CATEGORY_LAUNCHER)
+                  .setPackage("com.android.chrome");
+          break;
+        case "chrome":
+          if (v.trim().isEmpty()) return "Try Search Chrome for weather";
+          i =
+              new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=" + u))
+                  .setPackage("com.android.chrome");
+          break;
+        case "places":
+          i = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + u));
+          break;
+        case "store":
+          i =
+              new Intent(
+                      Intent.ACTION_VIEW,
+                      Uri.parse("https://play.google.com/store/search?c=apps&q=" + u))
+                  .setPackage("com.android.vending");
+          break;
+        case "battery":
+          int battery =
+              c.getSystemService(BatteryManager.class)
+                  .getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+          return battery >= 0 && battery <= 100
+              ? "Battery  " + battery + "%"
+              : "Battery level unavailable";
+        case "date":
+          return android.text.format.DateFormat.getLongDateFormat(c).format(new java.util.Date());
+        case "volume":
+        case "mute":
+        case "unmute":
+          android.media.AudioManager music = c.getSystemService(android.media.AudioManager.class);
+          if (k.action.equals("volume"))
+            music.setStreamVolume(
+                3, Math.round(music.getStreamMaxVolume(3) * Integer.parseInt(v) / 100f), 1);
+          else music.adjustStreamVolume(3, k.action.equals("mute") ? -100 : 100, 1);
+          return "Media volume";
+        case "alarm":
+          int minutes = Integer.parseInt(v);
+          i =
+              new Intent(android.provider.AlarmClock.ACTION_SET_ALARM)
+                  .putExtra(android.provider.AlarmClock.EXTRA_HOUR, minutes / 60)
+                  .putExtra(android.provider.AlarmClock.EXTRA_MINUTES, minutes % 60)
+                  .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, false);
+          break;
+        case "alarms":
+          i = new Intent(android.provider.AlarmClock.ACTION_SHOW_ALARMS);
+          break;
+        case "videoCamera":
+          i = new Intent("android.media.action.VIDEO_CAMERA");
+          break;
+        case "dialer":
+          i = new Intent(Intent.ACTION_DIAL);
+          break;
+        case "callLog":
+          i = new Intent(Intent.ACTION_VIEW).setType("vnd.android.cursor.dir/calls");
+          break;
         case "louder":
         case "quieter":
           c.getSystemService(android.media.AudioManager.class)
@@ -231,15 +297,26 @@ public class Home extends Activity {
           if (v.matches("వాట్సాప్|வாட்ஸ்அப்|व्हाट्सएप")) v = "WhatsApp";
           if (v.matches("కెమెరా|కెమేరా|கேமரா|कैमरा")) v = "Camera";
           if (v.matches("సెట్టింగ్స్|அமைப்புகள்|सेटिंग्स")) v = "Settings";
-          if (!v.equalsIgnoreCase("Whats App")) v = v.replaceFirst("(?i) (?:app|application)$", "");
-          PackageManager pm = c.getPackageManager();
-          for (ResolveInfo ri :
-              pm.queryIntentActivities(
-                  new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0))
-            if (Request.key(ri.loadLabel(pm).toString()).equals(Request.key(v))) {
-              i = pm.getLaunchIntentForPackage(ri.activityInfo.packageName);
-              break;
-            }
+          if (c instanceof Panel && ((Panel) c).phone.openApp(v, false))
+            return ((Panel) c).status.getText().toString();
+          if (!v.equalsIgnoreCase("Whats App") && !v.equalsIgnoreCase("app settings"))
+            v = v.replaceFirst("(?i) (?:app|application)$", "");
+          if (!v.equals(k.value) && c instanceof Panel && ((Panel) c).phone.openApp(v, false))
+            return ((Panel) c).status.getText().toString();
+          if (v.equalsIgnoreCase("battery settings"))
+            i = new Intent("android.settings.BATTERY_SAVER_SETTINGS");
+          if (v.equalsIgnoreCase("location settings"))
+            i = new Intent("android.settings.LOCATION_SOURCE_SETTINGS");
+          if (v.equalsIgnoreCase("mobile data settings"))
+            i = new Intent("android.settings.DATA_ROAMING_SETTINGS");
+          if (v.equalsIgnoreCase("accessibility settings"))
+            i = new Intent("android.settings.ACCESSIBILITY_SETTINGS");
+          if (v.equalsIgnoreCase("app settings"))
+            i = new Intent("android.settings.MANAGE_APPLICATIONS_SETTINGS");
+          if (v.equalsIgnoreCase("storage settings"))
+            i = new Intent("android.settings.INTERNAL_STORAGE_SETTINGS");
+          if (v.equalsIgnoreCase("hotspot settings"))
+            i = new Intent("android.settings.WIRELESS_SETTINGS");
           if (v.equalsIgnoreCase("settings")) i = new Intent("android.settings.SETTINGS");
           if (v.equalsIgnoreCase("camera"))
             i = new Intent("android.media.action.STILL_IMAGE_CAMERA");
@@ -282,7 +359,9 @@ public class Home extends Activity {
       c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
       return "Opened • " + k.action;
     } catch (Exception e) {
-      return "No available app for this command";
+      return k.action.startsWith("chrome")
+          ? "Chrome unavailable. Try Search for instead"
+          : "No available app for this command";
     }
   }
 }
