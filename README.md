@@ -1,8 +1,22 @@
-# Sky 0.9 for Android
+# Sky 1.0 for Android
 
-Independent Android voice controller. Tap **Start Sky** to start a microphone session with a glowing cloud at the top of the screen. No keyboard, account or API key is required.
+Independent Android voice controller. Tap **Start Sky** to start a microphone session with a glowing cloud at the top of the screen. Local phone commands work without an AI key.
 
-## Voice follow-ups in 0.9
+## Natural requests and sequences
+
+- Try “Turn it down then open YouTube”, “Wake me up at seven thirty AM”, “Pull up Instagram”, “Set a five minute timer” or “Connect me to Amma”.
+- Say “Search Chrome for guitar lessons”, then “Search the same on YouTube”. Search terms are held in memory for follow-ups for two minutes or until the session ends.
+- Connect up to four supported actions with “then”. Put message drafts, calls, timers and alarms last. Searches and message text can include the word “then”, so keep them last too. A new command interrupts pending steps. Actions already requested cannot be undone. Sky waits briefly between steps and cannot verify that another app has finished loading.
+
+## Optional Ask Sky
+
+Tap **AI · Optional** on the Sky home screen. Save your personal Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey). Never publish the key or paste it in chat. Start a session and say “Ask Sky” followed by a request. Recognition also accepts “స్కైని అడుగు”, “स्काई से पूछो” and “ஸ்கை கேள்”. Choose a matching recognition language.
+
+Try “Ask Sky, I want to study. Set the volume to twenty percent and find beginner Python lessons on YouTube.” Review the proposed steps and say “Run plan” within 30 seconds or “Cancel”. Sky only accepts supported actions. Calls and sending drafts still require separate confirmations. A search opens results. The assistant cannot directly operate arbitrary app interfaces or verify completion. For general questions, answers use the selected Android voice if available. Listening pauses during speech. Tap the cloud to interrupt.
+
+This optional mode sends the text of explicitly requested AI turns to Google Gemini 3.1 Flash-Lite. It does not automatically include the app inventory, screen, contacts, raw audio or earlier turns. Spoken names, numbers and message contents in a request are included. Avoid sensitive content. Google usage limits and charges may apply. The API key is encrypted using Android Keystore on this device. Remove it in the same settings dialog. This personal configuration is unsuitable for distributing a shared service key.
+
+## Voice follow-ups
 
 After Sky asks for a message or search query, the next reply is treated as content. For example, “WhatsApp Ravi” followed by “Call me when you arrive” drafts those words. Say “Cancel” to leave the prompt before making a different request. “Stop listening” ends the session. A completed “Stop” ends listening, while “Stop music” pauses playback. “Play jazz on YouTube” opens search results and does not guarantee autoplay.
 
@@ -56,7 +70,7 @@ Names and numbers can appear during confirmation. Sky checks a draft in memory w
 | Read screen | Speak accessible labels, then resume listening |
 | Dial 12345 / Draft I will arrive soon | Prepare a number or SMS for manual confirmation |
 
-English has the most commands. Telugu, Tamil, Hindi, Kannada, Malayalam, Marathi and Bengali have selected phrases. Choose one recognition language at a time. Voice packs and app names vary by device. Try “వినడం ఆపు”, “கேட்பதை நிறுத்து” or “सुनना बंद करो” to stop. See Commands.java for exact phrases. This is a local command parser with Android app handoffs. It cannot autonomously operate arbitrary apps.
+English has the most commands. Telugu, Tamil, Hindi, Kannada, Malayalam, Marathi and Bengali have selected phrases. Choose one recognition language at a time. Voice packs and app names vary by device. Try “వినడం ఆపు”, “கேட்பதை நிறுத்து” or “सुनना बंद करो” to stop. See Commands.java for exact phrases. Local parsing and optional AI planning use Android app handoffs. It cannot autonomously operate arbitrary apps.
 
 ## Voice storyboard and video (Android 10+)
 
@@ -72,7 +86,7 @@ This uses a fixed template, a synthesized melody and optional Android speech syn
 
 ## Privacy
 
-The overlay does not display a running transcript. Searches, message drafts and dictated text are visible inside their destination apps. Sky indexes launcher labels locally for the session. Sky does not save audio, transcripts or screen text and requests no direct internet access. Android speech and text-to-speech providers may process data online. External apps receive queries you request. Accessibility can see screen content. Read and find skip password and editable nodes. Avoid sensitive screens.
+The overlay does not display a running transcript. Searches, message drafts and dictated text are visible inside their destination apps. Sky indexes launcher labels locally for the session. Sky does not save audio, transcripts or screen text and uses its internet permission for optional Ask Sky requests. Android speech and text-to-speech providers may process data online. External apps receive queries you request. Accessibility can see screen content. Read and find skip password and editable nodes. Avoid sensitive screens.
 
 ## Build and test
 
@@ -81,10 +95,12 @@ Use Linux, Java 21 with keytool, zip, Android SDK platform 35, build tools 35.0.
     export BUILD_TOOLS="$ANDROID_HOME/build-tools/35.0.0"
     export ANDROID_JAR="$ANDROID_HOME/platforms/android-35/android.jar"
     export ECJ="$HOME/ecj-3.39.0.jar"
+    # Optional AI JSON tests use org.json:json:20240303 from Maven Central.
+    # export JSON_JAR=/path/to/json-20240303.jar
     bash test.sh
     bash build.sh
 
-The build creates ../Sky-0.9.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
+The build creates ../Sky-1.0.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
 
 For device testing, try a search followed by Stop listening. Wait through a full recognition interval and confirm the cloud and microphone indicator disappear. Start again and tap the cloud during speech. Repeat after a screen lock and in your selected language.
 

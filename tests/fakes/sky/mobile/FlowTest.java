@@ -9,8 +9,23 @@ import java.util.*;
 
 // Run production Phone.handle with controlled Android services and no real side effects.
 class Panel extends Context {
+  Phone phone;
+  boolean ready = false;
+  android.speech.tts.TextToSpeech voice;
+  Studio studio = new Studio();
+
+  void dispatch(Commands c) {
+    action = c.action;
+    value = c.value;
+    status.setText("Done");
+  }
+
   static class Label {
     String text = "";
+
+    String getText() {
+      return text;
+    }
 
     void setVisibility(int v) {}
 
@@ -60,7 +75,38 @@ class Home {
   }
 }
 
+class Studio {
+  Object job;
+}
+
+class UI {
+  static String lang(Panel p) {
+    return "en-IN";
+  }
+}
+
+class Brain {
+  static boolean enabled(Panel p) {
+    return false;
+  }
+
+  static class Response {
+    Plan plan;
+    String answer;
+  }
+
+  String error;
+
+  Response ask(Panel p, String q) {
+    throw new AssertionError("Network disabled in tests");
+  }
+
+  void cancel() {}
+}
+
 class Session {
+  void retry(int delay) {}
+
   static Session live;
 
   void finish() {}

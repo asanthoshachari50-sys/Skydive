@@ -323,6 +323,7 @@ public class Session extends Service {
 
     public void onBeginningOfSpeech() {
       if (current()) {
+        panel.agent.interruptSequence();
         panel.listening();
         panel.status.setText("Listening…");
       }

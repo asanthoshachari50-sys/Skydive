@@ -54,6 +54,10 @@ public class Home extends Activity {
                         "Start Sky listens immediately. Speak one command at a time. Wait for"
                             + " Listening before the next one. Say Stop listening or tap the cloud"
                             + " to end. During read-aloud, tap to stop.\n\n"
+                            + "Turn it down then open YouTube\n"
+                            + "Search the same on Chrome\n"
+                            + "With a key, say Ask Sky followed by your request. Review actions and"
+                            + " say Run plan.\n\n"
                             + "Say an app name or List my apps\n"
                             + "Open Chrome and search for trains\n"
                             + "Search Maps for cafés\n"
@@ -115,7 +119,64 @@ public class Home extends Activity {
     TextView permissions = button(this, "Contacts & calls", v -> access());
     permissions.setBackground(bg(0x16ffffff));
     col.addView(permissions, -1, -2);
+    TextView ai =
+        button(
+            this,
+            Brain.enabled(this) ? "AI  ·  Key saved" : "AI  ·  Optional",
+            v -> aiSettings((TextView) v));
+    ai.setBackground(bg(0x16ffffff));
+    col.addView(ai, -1, -2);
     setContentView(root);
+  }
+
+  void aiSettings(TextView button) {
+    if (Session.live != null) Session.live.finish();
+    EditText field = new EditText(this);
+    field.setHint("Gemini API key");
+    field.setInputType(
+        android.text.InputType.TYPE_CLASS_TEXT
+            | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+    field.setSingleLine();
+    field.setSaveEnabled(false);
+    field.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);
+    AlertDialog dialog =
+        new AlertDialog.Builder(this)
+            .setTitle("Ask Sky")
+            .setMessage(
+                "Saying Ask Sky (or its Telugu, Tamil or Hindi equivalent) sends the spoken request"
+                    + " as text to Google Gemini. They can include names or message content you"
+                    + " speak. No contacts list or screen is attached. Your key is encrypted on"
+                    + " this device. Provider fees and limits may apply. Opening these settings"
+                    + " ends your voice session.")
+            .setView(field)
+            .setNegativeButton("Close", null)
+            .setNeutralButton(
+                "Remove key",
+                (d, i) -> {
+                  Brain.prefs(this).edit().clear().apply();
+                  button.setText("AI  ·  Optional");
+                  status.setText("Key removed");
+                })
+            .setPositiveButton(
+                "Save key",
+                (d, i) -> {
+                  String token = field.getText().toString().trim();
+                  field.setText("");
+                  if (!token.matches("[A-Za-z0-9_.-]{20,256}")) {
+                    status.setText("Check the API key format");
+                    return;
+                  }
+                  try {
+                    Brain.save(this, token);
+                    button.setText("AI  ·  Key saved");
+                    status.setText("Try Ask Sky when you start");
+                  } catch (Exception e) {
+                    status.setText("Could not protect this key");
+                  }
+                })
+            .create();
+    dialog.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    dialog.show();
   }
 
   void access() {
@@ -352,7 +413,7 @@ public class Home extends Activity {
           i = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + u));
           break;
         case "help":
-          return "Try “Show buttons” or “Go home”";
+          return "Try “Show buttons” or “Ask Sky”";
         default:
           return "Use this in the floating bar";
       }

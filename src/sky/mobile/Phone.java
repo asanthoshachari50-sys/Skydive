@@ -292,6 +292,10 @@ final class Phone {
       if (!stage.isEmpty()) reset();
       return false;
     }
+    return perform(next);
+  }
+
+  boolean perform(Request next) {
     reset();
     request = next;
     if (next.kind.equals("type")) {

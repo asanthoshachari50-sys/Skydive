@@ -54,6 +54,7 @@ public class Panel extends AccessibilityService {
 
   TextView status, board;
   final Studio studio = new Studio(this);
+  final Agent agent = new Agent(this);
   final Phone phone = new Phone(this);
   ImageView cloud;
   WindowManager.LayoutParams pos;
@@ -101,6 +102,7 @@ public class Panel extends AccessibilityService {
   void hide() {
     display.removeCallbacks(fold);
     resultUntil = 0;
+    agent.close();
     studio.close();
     phone.endSession();
     clear();
@@ -215,9 +217,20 @@ public class Panel extends AccessibilityService {
 
   void run(String s) {
     clear();
-    if (phone.handle(s)) return;
-    if (studio.handle(s)) return;
+    if (agent.handle(s)) return;
+    if (phone.stage.isEmpty() && Request.parse(s) == null) s = Plan.natural(s);
     Commands k = new Commands(s);
+    if (phone.handle(s)) {
+      if (phone.stage.isEmpty() && status.getText().toString().startsWith("Opened"))
+        agent.remember(k.action, k.value);
+      return;
+    }
+    if (studio.handle(s)) return;
+    dispatch(k);
+  }
+
+  void dispatch(Commands k) {
+    agent.remember(k.action, k.value);
     boolean ok;
     switch (k.action) {
       case "exit":
