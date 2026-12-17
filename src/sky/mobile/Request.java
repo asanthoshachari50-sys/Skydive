@@ -19,7 +19,13 @@ final class Request {
   static Request parse(String raw) {
     String s =
         raw.trim()
-            .replaceFirst("(?i)^(?:(?:hey sky|sky|please|can you|could you|okay sky)[, ]+)+", "");
+            .replaceFirst(
+                "(?i)^(?:(?:hey sky|hey|sky|please|can you|could you|would you|will you|i want you"
+                    + " to|ok sky|okay sky)[, ]+)+",
+                "");
+    if (Commands.clean(raw)
+        .matches("(?i)(?:open |launch |start )?(?:the )?whats? ?app(?: app| messenger| business)?"))
+      return null;
     if (s.matches(
         "(?i)(?:open |launch )?(?:the )?whats? ?app (?:app|application|messenger|business)"))
       return null;
@@ -29,10 +35,11 @@ final class Request {
     if (m.matches()) return new Request("tap", Commands.clean(m.group(1)), "");
     m =
         match(
-            "(?:call up|call|dial|phone|ring|make a call to|place a call to|give a call to|make a"
-                + " phone call to|కాల్ చేయి|கால் பண்ணு|कॉल करो) (.+)",
+            "(?:call up|call|dial|phone|ring|give me a call to|make a call to|place a call to|give"
+                + " a call to|make a phone call to|కాల్ చేయి|கால் பண்ணு|कॉल करो) (.+)",
             s);
-    if (m.matches()) return new Request("call", Commands.clean(m.group(1)), "");
+    if (m.matches())
+      return new Request("call", Commands.clean(m.group(1)).replaceFirst("(?i)^to +", ""), "");
     m =
         match(
             "(.+?) (?:ki |ku |ko |కి |కు |को )?(?:call chey(?:yi)?|call karo|call pannu|కాల్"
@@ -81,7 +88,10 @@ final class Request {
                 + "(?: (.+))?",
             s);
     if (m.matches()) return split("wa", m.group(1) + (m.group(2) == null ? "" : " " + m.group(2)));
-    m = match("(?:(?:send|type|write|draft) (?:a )?)?(?:text|message|sms)(?: to)? (.+)", s);
+    m = match("send (?:an? )?(?:sms|text|message) (?!to )(.+?) to (.+)", s);
+    if (m.matches() && !m.group(1).toLowerCase(Locale.ROOT).contains(" saying "))
+      return new Request("sms", Commands.clean(m.group(2)), m.group(1));
+    m = match("(?:(?:send|type|write|draft) (?:an? )?)?(?:text|message|sms)(?: to)? (.+)", s);
     if (m.matches()) return split("sms", m.group(1));
     return null;
   }

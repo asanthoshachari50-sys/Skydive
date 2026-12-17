@@ -219,7 +219,7 @@ public class Session extends Service {
       }
       if (!last) panel.listening();
       Commands command = new Commands(text);
-      if (command.action.equals("exit")) {
+      if (command.endsSession(last, text)) {
         finish();
         return;
       }

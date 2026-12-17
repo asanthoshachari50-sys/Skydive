@@ -3,6 +3,9 @@ package sky.mobile;
 public class Test {
   public static void main(String[] args) {
     String[][] phoneCases = {
+      {"Would you call to Amma please", "call", "Amma", ""},
+      {"Send an SMS to Priya saying Good morning", "sms", "Priya", "Good morning"},
+      {"Send a text hello to Ram", "sms", "Ram", "hello"},
       {"Place a call to Priya", "call", "Priya", ""},
       {"Call up Ravi", "call", "Ravi", ""},
       {"Give a call to Amma", "call", "Amma", ""},
@@ -38,6 +41,8 @@ public class Test {
     for (String s :
         new String[] {
           "Open WhatsApp",
+          "Open WhatsApp please",
+          "WhatsApp please",
           "Stop listening",
           "confirm call",
           "cancel",
@@ -94,6 +99,12 @@ public class Test {
     if (gate.valid(pending)) throw new AssertionError("previous session");
     System.out.println("3 session checks passed");
     String[][] cases = {
+      {"Stop music", "pause", ""},
+      {"Stop the music", "pause", ""},
+      {"Stop video", "pause", ""},
+      {"Play classical music on YouTube", "youtube", "classical music"},
+      {"Open You Tube and then play jazz", "youtube", "jazz"},
+      {"Open WhatsApp please", "open", "WhatsApp"},
       {"Open Chrome and search for train tickets to Chennai", "chrome", "train tickets to Chennai"},
       {"Open Google Chrome and search weather in Gudur", "chrome", "weather in Gudur"},
       {"Please open Chrome and then look up C++ basics", "chrome", "C++ basics"},
@@ -217,6 +228,10 @@ public class Test {
       Commands k = new Commands(c[0]);
       if (!k.action.equals(c[1]) || !k.value.equals(c[2])) throw new AssertionError(c[0]);
     }
+    if (new Commands("stop").endsSession(false, "stop")
+        || !new Commands("stop").endsSession(true, "stop")
+        || !new Commands("stop listening").endsSession(false, "stop listening"))
+      throw new AssertionError("partial stop");
     System.out.println(cases.length + " command tests passed");
   }
 }

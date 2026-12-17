@@ -31,6 +31,10 @@ class Commands {
             + " করো|থামো");
   }
 
+  boolean endsSession(boolean finalResult, String raw) {
+    return action.equals("exit") && (finalResult || explicitStop(raw));
+  }
+
   Commands(String raw) {
     String s = clean(raw);
     String lo = s.toLowerCase(Locale.ROOT);
@@ -101,6 +105,13 @@ class Commands {
       action = "exit";
       return;
     }
+    java.util.regex.Matcher video =
+        Request.match("(?:open you ?tube and (?:then )?play (.+)|play (.+) on you ?tube)", s);
+    if (video.matches()) {
+      action = "youtube";
+      value = video.group(1) != null ? video.group(1) : video.group(2);
+      return;
+    }
     String[] endings = {
       " open chey",
       " open cheyyi",
@@ -138,7 +149,18 @@ class Commands {
       return;
     }
     String[][] keys = {
-      {"pause", "pause", "pause music", "pause video", "pause playback"},
+      {
+        "pause",
+        "stop music",
+        "stop playback",
+        "stop the music",
+        "stop video",
+        "pause the video",
+        "pause",
+        "pause music",
+        "pause video",
+        "pause playback"
+      },
       {"resume", "resume", "resume music", "play music", "resume video"},
       {"next", "next song", "next track", "skip song"},
       {"previous", "previous song", "previous track"},
@@ -239,11 +261,12 @@ class Commands {
     String[][] verbs = {
       {
         "youtube",
+        "open youtube and play ",
+        "play on you tube ",
         "open youtube and search for ",
         "search youtube for ",
         "youtube search ",
         "play on youtube ",
-        "open youtube and play ",
         "youtube "
       },
       {"map", "directions to ", "map "},

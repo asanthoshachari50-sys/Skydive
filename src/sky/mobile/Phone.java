@@ -123,7 +123,10 @@ final class Phone {
 
   boolean handle(String raw) {
     String s = Commands.clean(raw).toLowerCase(Locale.ROOT);
-    if (!stage.isEmpty() && SystemClock.elapsedRealtime() > deadline) reset();
+    if (!stage.isEmpty() && SystemClock.elapsedRealtime() >= deadline) {
+      done("Request expired. Please repeat your command.");
+      return true;
+    }
     if (!stage.isEmpty()
         && s.matches("cancel|never mind|no|forget it|cancel call|cancel message")) {
       done("Cancelled");
@@ -151,14 +154,22 @@ final class Phone {
         return true;
       }
     }
-    if (stage.equals("query")
-        && cmd.action.matches("help|web|chrome")
-        && Request.parse(raw) == null) {
-      String q = cmd.action.matches("web|chrome") ? cmd.value : raw.trim();
-      reset();
-      cmd.action = "chrome";
-      cmd.value = q;
-      done(Home.launch(p, cmd));
+    // A requested reply is data. Do not execute commands embedded in it.
+    if (stage.equals("body") || stage.equals("query")) {
+      if (cmd.action.equals("exit")) {
+        reset();
+        return false;
+      }
+      if (stage.equals("body")) {
+        String body = raw.trim().replaceFirst("(?i)^(?:type|dictate) +", "");
+        draft(body);
+      } else {
+        String q = raw.trim().replaceFirst("(?i)^search (?:for )?", "");
+        reset();
+        cmd.action = "chrome";
+        cmd.value = q;
+        done(Home.launch(p, cmd));
+      }
       return true;
     }
     if (stage.equals("who") && cmd.action.equals("help") && Request.parse(raw) == null) {
@@ -275,16 +286,8 @@ final class Phone {
               : "Screen changed or button unavailable");
       return true;
     }
-    if (!stage.equals("body")
-        && cmd.action.matches("help|youtube|web")
-        && openApp(Commands.clean(raw), false)) return true;
+    if (cmd.action.matches("help|youtube|web") && openApp(Commands.clean(raw), false)) return true;
     Request next = Request.parse(raw);
-    if (stage.equals("body")
-        && (next == null || next.kind.equals("type"))
-        && new Commands(raw).action.equals("help")) {
-      draft(next == null ? raw : next.body);
-      return true;
-    }
     if (next == null) {
       if (!stage.isEmpty()) reset();
       return false;
@@ -393,7 +396,7 @@ final class Phone {
       return;
     }
     if (request.body.isEmpty()) {
-      ask("body", "Message for " + request.name + "\nWhat should I type?");
+      ask("body", "Message for " + request.name + "\nDictate your message or say Cancel");
       return;
     }
     draft(request.body);

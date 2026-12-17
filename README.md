@@ -1,6 +1,10 @@
-# Sky 0.8 for Android
+# Sky 0.9 for Android
 
 Independent Android voice controller. Tap **Start Sky** to start a microphone session with a glowing cloud at the top of the screen. No keyboard, account or API key is required.
+
+## Voice follow-ups in 0.9
+
+After Sky asks for a message or search query, the next reply is treated as content. For example, “WhatsApp Ravi” followed by “Call me when you arrive” drafts those words. Say “Cancel” to leave the prompt before making a different request. “Stop listening” ends the session. A completed “Stop” ends listening, while “Stop music” pauses playback. “Play jazz on YouTube” opens search results and does not guarantee autoplay.
 
 ## First session
 
@@ -80,6 +84,13 @@ Use Linux, Java 21 with keytool, zip, Android SDK platform 35, build tools 35.0.
     bash test.sh
     bash build.sh
 
-The build creates ../Sky-0.8.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
+The build creates ../Sky-0.9.apk and a local debug signing key. Keep the key private. A build signed with a different key cannot update an existing installation in place. The tests check parsing and stale session callbacks. They do not test actual microphone recognition or device behavior.
 
 For device testing, try a search followed by Stop listening. Wait through a full recognition interval and confirm the cloud and microphone indicator disappear. Start again and tap the cloud during speech. Repeat after a screen lock and in your selected language.
+
+
+## How to verify the controls
+
+Run `bash test.sh` with the SDK and compiler described above. It runs the parser, session, storyboard and phone checks, then compiles the production Phone handler against small test doubles in tests/fakes. The simulated flows exercise command routing, expiry, cancellation, application selection, voice confirmation, stale controls, edited drafts and password fields. The fakes stay outside the APK. No calls or messages are sent by the test suite.
+
+On a phone, check microphone recognition, the installed language, app visibility and permissions. Open YouTube, return home by voice and run a Chrome search. Try a message to yourself and cancel before sending. Try a call and cancel before dialing. Say “Stop listening” and check that the cloud and microphone indicator disappear. Actual interaction with Android services depends on the phone and app versions.
